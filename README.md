@@ -1,4 +1,4 @@
-# Page Crawler
+# Page Crawler Description
 
 A Python command-line crawler with a small Manifest V3 Chrome extension. The CLI
 can fetch a URL itself, or receive data extracted from the active browser tab.

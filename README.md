@@ -32,21 +32,8 @@ main text (falling back to the page body when there is no `<main>` or
 
 The receiver listens only on `127.0.0.1` by default and requires the token.
 The popup remembers the token and CLI address in local extension storage.
-
-### Using a Codespaces terminal with local Chrome
-
-The browser and Codespaces terminal may be on different machines. In
-Codespaces, start the listener on all container interfaces:
-
-```sh
-python page_crawler.py listen --host 0.0.0.0
-```
-
-Forward port `8765` privately in the Codespaces **Ports** tab. Copy its HTTPS
-forwarded address into the extension's **CLI address** field (for example,
-`https://<codespace>-8765.app.github.dev`). The extension will ask permission
-to contact that exact forwarded address. Paste the token printed by the CLI.
-Keep the forwarded port private; the receiver still requires the token.
+Both Chrome and the listener must run on the same local machine; port
+forwarding is not required.
 
 Only HTTP(S) pages are supported by the URL crawler. The extension requires
 Chrome's `activeTab` scripting permission, which is granted when you click its

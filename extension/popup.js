@@ -21,15 +21,13 @@ serverInput.addEventListener("change", () => {
 function getServerUrl() {
   const server = new URL(serverInput.value.trim());
   const localHost = ["127.0.0.1", "localhost"].includes(server.hostname);
-  const codespacesHost = server.hostname.endsWith(".app.github.dev");
+  const allowedLocalServer = server.protocol === "http:" && localHost;
   if (
     server.username ||
     server.password ||
-    (server.protocol !== "http:" && server.protocol !== "https:") ||
-    (server.protocol === "http:" && !localHost) ||
-    (server.protocol === "https:" && !codespacesHost && !localHost)
+    !allowedLocalServer
   ) {
-    throw new Error("Use localhost for local CLI, or an HTTPS Codespaces forwarded address.");
+    throw new Error("Use http://localhost:8765 or http://127.0.0.1:8765.");
   }
   return server;
 }
@@ -70,16 +68,6 @@ sendButton.addEventListener("click", async () => {
   status.textContent = "Reading the current page…";
   try {
     const server = getServerUrl();
-    const remoteCodespacesHost =
-      server.protocol === "https:" && server.hostname.endsWith(".app.github.dev");
-    if (
-      remoteCodespacesHost &&
-      !(await chrome.permissions.contains({ origins: [`${server.origin}/*`] }))
-    ) {
-      const granted = await chrome.permissions.request({ origins: [`${server.origin}/*`] });
-      if (!granted) throw new Error("Permission to contact the Codespaces endpoint was not granted.");
-    }
-
     const token = tokenInput.value.trim();
     if (!token) throw new Error("Paste the CLI token before sending page data.");
     const data = await extractActivePage();

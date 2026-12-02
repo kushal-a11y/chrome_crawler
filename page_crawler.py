@@ -37,18 +37,14 @@ class PageParser(HTMLParser):
         self.links: list[dict[str, str]] = []
         self.anchors: list[dict[str, object]] = []
         self.title_depth = 0
+        self.head_depth = 0
+        self.body_depth = 0
+        self.body_seen = False
         self.semantic_depth = 0
+        self.semantic_selected = False
         self.ignored_depth = 0
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        attributes = dict(attrs)
-        if tag == "meta" and (attributes.get("name") or "").casefold() == "description":
-            self.description = attributes.get("content") or ""
-        elif tag == "title":
-            self.title_depth += 1
-        elif tag in {"main", "article"}:
-            self.semantic_depth += 1
-
         if self.ignored_depth:
             if tag not in VOID_TAGS:
                 self.ignored_depth += 1
@@ -57,7 +53,23 @@ class PageParser(HTMLParser):
             self.ignored_depth = 1
             return
 
-        if tag == "a" and attributes.get("href"):
+        attributes = dict(attrs)
+        if tag == "meta" and (attributes.get("name") or "").casefold() == "description":
+            self.description = attributes.get("content") or ""
+        elif tag == "title":
+            self.title_depth += 1
+        elif tag == "head":
+            self.head_depth += 1
+        elif tag == "body":
+            self.body_seen = True
+            self.body_depth += 1
+        elif tag in {"main", "article"} and not self.semantic_selected:
+            self.semantic_selected = True
+            self.semantic_depth += 1
+        elif tag in {"main", "article"} and self.semantic_depth:
+            self.semantic_depth += 1
+
+        if tag == "a" and "href" in attributes:
             self.anchors.append({"url": urljoin(self.page_url, attributes["href"] or ""), "parts": []})
         elif tag == "img":
             src = attributes.get("src") or ""
@@ -76,6 +88,10 @@ class PageParser(HTMLParser):
 
         if tag == "title" and self.title_depth:
             self.title_depth -= 1
+        elif tag == "head" and self.head_depth:
+            self.head_depth -= 1
+        elif tag == "body" and self.body_depth:
+            self.body_depth -= 1
         elif tag in {"main", "article"} and self.semantic_depth:
             self.semantic_depth -= 1
         elif tag == "a" and self.anchors:
@@ -91,8 +107,10 @@ class PageParser(HTMLParser):
             return
         if self.title_depth:
             self.title_parts.append(data)
-        self.body_parts.append(data)
-        if self.semantic_depth:
+        in_body = self.body_depth > 0 or (not self.body_seen and self.head_depth == 0)
+        if in_body:
+            self.body_parts.append(data)
+        if self.semantic_depth and in_body:
             self.main_parts.append(data)
         for anchor in self.anchors:
             parts = anchor["parts"]
@@ -125,7 +143,10 @@ def crawl_url(url: str) -> dict[str, object]:
         if len(content) > MAX_BYTES:
             raise ValueError(f"Page exceeds the {MAX_BYTES // (1024 * 1024)} MB size limit")
         charset = response.headers.get_content_charset() or "utf-8"
-        html = content.decode(charset, errors="replace")
+        try:
+            html = content.decode(charset, errors="replace")
+        except LookupError:
+            html = content.decode("utf-8", errors="replace")
         return parse_html(html, response.geturl())
 
 

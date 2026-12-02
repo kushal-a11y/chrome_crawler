@@ -4,8 +4,7 @@
   "version": "1.0.0",
   "description": "Extract the active page and send it to the Python CLI.",
   "permissions": ["activeTab", "scripting", "storage"],
-  "host_permissions": ["http://127.0.0.1:8765/*", "http://localhost:8765/*"],
-  "optional_host_permissions": ["https://*.app.github.dev/*"],
+  "host_permissions": ["http://127.0.0.1/*", "http://localhost/*"],
   "action": {
     "default_title": "Page Crawler",
     "default_popup": "popup.html"

@@ -1,0 +1,80 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  width: 360px;
+  margin: 0;
+  color: #172033;
+  background: #f7f8fb;
+  font: 14px/1.45 system-ui, sans-serif;
+}
+
+main {
+  padding: 18px;
+}
+
+h1 {
+  margin: 0 0 16px;
+  font-size: 20px;
+}
+
+label {
+  display: block;
+  margin: 12px 0 4px;
+  font-weight: 600;
+}
+
+input {
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid #c8ceda;
+  border-radius: 6px;
+  background: white;
+  font: inherit;
+}
+
+button {
+  width: 100%;
+  margin-top: 12px;
+  padding: 10px;
+  border: 0;
+  border-radius: 6px;
+  color: white;
+  background: #2457d6;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+button:disabled {
+  color: #606979;
+  background: #dfe3eb;
+  cursor: not-allowed;
+}
+
+#export {
+  color: #172033;
+  background: #e3e8f4;
+}
+
+#status {
+  min-height: 20px;
+  color: #465166;
+}
+
+#summary {
+  overflow-wrap: anywhere;
+  padding: 10px;
+  border-radius: 6px;
+  background: white;
+}
+
+#summary h2,
+#summary p {
+  margin: 0 0 6px;
+}
+
+#summary h2 {
+  font-size: 14px;
+}
